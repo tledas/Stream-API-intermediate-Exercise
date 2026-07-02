@@ -9,61 +9,93 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class MovieQueries {
+    private final List<Movie> movies;
 
     public MovieQueries(List<Movie> movies) {
+        if (movies == null) {throw new IllegalArgumentException();}
+        this.movies = movies;
     }
 
-
     public boolean checkGenreOfAllMovies(Genre genre) {
-        return false;
+        return movies.stream()
+                .allMatch(movie -> movie.getGenres().contains(genre));
     }
 
     public boolean checkGenreOfAnyMovies(Genre genre) {
-        return false;
+        return movies.stream()
+                .anyMatch(movie -> movie.getGenres().contains(genre));
     }
 
     public boolean checkMovieIsDirectedBy(Person person) {
-        return false;
-
+        return movies.stream()
+                .anyMatch(movie -> movie.getDirectors().contains(person));
     }
 
     public int calculateTotalLength() {
-        return 0;
+        return movies.stream()
+                .mapToInt(Movie::getLength)
+                .sum();
     }
 
     public long moviesLongerThan(int minutes) {
-        return 0;
+        return movies.stream()
+                    .filter(movie -> movie.getLength() > minutes)
+                    .count();
+        }
     }
 
     public List<Person> listOfWriters() {
-        return null;
+        return movies.stream()
+                .flatMap(movie -> movie.getWriters().stream())
+                .distinct()
+                .collect(Collectors.toList());
     }
 
     public String[] movieTitlesWrittenBy(Person person) {
-        return null;
+        return movies.stream()
+                .filter(movie -> movie.getWriters().contains(person))
+                .map(Movie::getTitle)
+                .toArray(String[]::new);
     }
 
     public List<Integer> listOfLength() {
-        return null;
+        return movies.stream()
+                .map(Movie::getLength)
+                .collect(Collectors.toList());
     }
 
     public Movie longestMovie() {
-        return null;
+        return movies.stream()
+                .max(Comparator.comparingInt(Movie::getLength))
+                .orElseThrow(IllegalArgumentException::new);
     }
 
     public Movie oldestMovie() {
-        return null;
+        return movies.stream()
+                .min(Comparator.comparingInt(Movie::getReleaseYear))
+                .orElseThrow(IllegalArgumentException::new);
     }
 
     public List<Movie> sortedListOfMoviesBasedOnReleaseYear() {
-        return null;
+        return movies.stream()
+                .sorted(Comparator.comparingInt(Movie::getReleaseYear))
+                .collect(Collectors.toList());
     }
 
     public List<Movie> sortedListOfMoviesBasedOnTheDateOfBirthOfOldestDirectorsOfMovies() {
-        return null;
+        return movies.stream()
+                .sorted(Comparator.comparing(movie ->
+                                movie.getDirectors().stream()
+                                        .map(Person::getDateOfBirth)
+                                        .min(Comparator.naturalOrder())
+                                        .orElseThrow(IllegalArgumentException::new)
+                        ))
+                        .collect(Collectors.toList());
     }
 
     public List<Movie> moviesReleasedEarlierThan(int releaseYear) {
-        return null;
+        return movies.stream()
+                .filter(movie -> movie.getReleaseYear() <= releaseYear)
+                .collect(Collectors.toList());
     }
 }
